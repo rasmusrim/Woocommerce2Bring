@@ -6,4 +6,11 @@
         <Nullable>enable</Nullable>
     </PropertyGroup>
 
+    <ItemGroup>
+      <!-- 6.2.4 is the last MIT release; 6.5+ is AGPL and fails at runtime without a license key. -->
+      <PackageReference Include="PDFsharp" Version="6.2.4" />
+      <!-- Overrides the vulnerable 8.0.1 that PDFsharp depends on. -->
+      <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.15" />
+    </ItemGroup>
+
 </Project>

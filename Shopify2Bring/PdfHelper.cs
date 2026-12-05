@@ -1,13 +1,11 @@
-﻿using System.IO;
-using System.Net.Http;
 using PdfSharp.Pdf;
 using PdfSharp.Pdf.IO;
 
-namespace GUI.Helpers;
+namespace Shopify2Bring;
 
-public class PdfHelper
+public static class PdfHelper
 {
-    public async Task DownloadAndMergePdf(List<string> pdfUrls, string outputFilePath)
+    public static async Task DownloadAndMergePdf(List<string> pdfUrls, string outputFilePath)
     {
         var mergedPdf = new PdfDocument();
         using var httpClient = new HttpClient();

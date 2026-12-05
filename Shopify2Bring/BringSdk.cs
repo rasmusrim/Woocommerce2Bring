@@ -34,6 +34,11 @@ public class BringSdk
         using var httpClient = new HttpClient();
         var response = httpClient.Send(request);
         var responseString = response.Content.ReadAsStringAsync().Result;
+        var isJson = response.Content.Headers.ContentType?.MediaType == "application/json";
+        if (!isJson)
+        {
+            throw new InvalidOperationException($"Bring svarte {(int)response.StatusCode}: {responseString}");
+        }
 
         var bookingResponse = JsonSerializer.Deserialize<BookingResponse>(responseString, JsonOptions);
         if (bookingResponse?.Consignments == null || bookingResponse.Consignments.Count == 0)

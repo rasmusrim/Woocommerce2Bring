@@ -1,11 +1,22 @@
-Henter ubehandlede ordre (status *Behandles* og *På vent*) fra WooCommerce, bestiller Bring-frakt for de du krysser av, og åpner alle etikettene i én PDF.
+Henter ubehandlede ordre (status *Behandles* og *På vent*) fra WooCommerce, bestiller Bring-frakt for de du velger, og åpner alle etikettene i én PDF.
+
+Kjører på Windows, macOS og Linux (.NET 10).
 
 ## Oppsett
 
 1. I WordPress: WooCommerce → Innstillinger → Avansert → REST API → Legg til nøkkel, med tilgang **Les/Skriv**.
-2. Start GUI-prosjektet (Windows, .NET 10). Første gang åpnes Innstillinger: fyll inn WooCommerce-nøklene, Bring API-bruker/-nøkkel, kundenummer, produkt og avsender.
-   Innstillingene lagres i `%APPDATA%\Shopify2Bring\settings.json`.
+2. Start programmet. Første gang blir du bedt om innstillingene: WooCommerce-nøklene, Bring API-bruker/-nøkkel, kundenummer, produkt og avsender.
+   De lagres i `%APPDATA%\Shopify2Bring\settings.json` (Windows) eller `~/.config/Shopify2Bring/settings.json` (Linux), og deles av GUI og CLI.
 3. Slå på **Testmodus** for å prøve uten å lage ekte sendinger.
+
+## GUI
+
+`dotnet run --project GUI`. Viser alle ubehandlede ordre, med kolonnen «Etikett bestilt». Kryss av og trykk «Lag etiketter (PDF)».
+
+## CLI (for svake maskiner)
+
+`dotnet run --project CLI` (eller `bring-etiketter` etter publisering). Viser bare ordre som ikke har fått etikett, alle forhåndsvalgt.
+Mellomrom fjerner/velger, Enter bestiller og åpner PDF-en. `--innstillinger` endrer innstillingene.
 
 ## Hva skjer med ordren
 

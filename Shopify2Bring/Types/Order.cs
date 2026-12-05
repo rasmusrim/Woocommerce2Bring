@@ -15,4 +15,11 @@ public class Order
     public string ShippingPhone { get; set; } = "";
     public string CountryCode { get; set; } = "";
     public DateTime? LabelBookedAt { get; set; }
+
+    public string StatusText => Status switch
+    {
+        "processing" => "Behandles",
+        "on-hold" => "På vent",
+        _ => Status,
+    };
 }
