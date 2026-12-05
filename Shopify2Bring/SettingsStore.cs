@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using System.Text.Json;
 using Shopify2Bring.Types;
 
@@ -5,26 +6,89 @@ namespace Shopify2Bring;
 
 public static class SettingsStore
 {
+    public const int MinimumPinLength = 4;
+
+    private const int KeyDerivationIterations = 600_000;
+    private const int KeySizeInBytes = 32;
+    private const int SaltSizeInBytes = 16;
+    private const int NonceSizeInBytes = 12;
+    private const int TagSizeInBytes = 16;
+
     private static readonly string SettingsFile = Path.Join(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Shopify2Bring", "settings.json");
 
-    private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
-
-    public static AppSettings Load()
+    public static bool HasEncryptedSettings()
     {
         if (!File.Exists(SettingsFile))
+        {
+            return false;
+        }
+
+        using var document = JsonDocument.Parse(File.ReadAllText(SettingsFile));
+        return document.RootElement.TryGetProperty(nameof(EncryptedSettingsFile.Ciphertext), out _);
+    }
+
+    // Versions before encryption saved plain JSON; it prefills the first setup so keys need not be typed again.
+    public static AppSettings LoadUnencryptedOrDefault()
+    {
+        if (!File.Exists(SettingsFile) || HasEncryptedSettings())
         {
             return new AppSettings();
         }
 
-        var json = File.ReadAllText(SettingsFile);
-        return JsonSerializer.Deserialize<AppSettings>(json) ?? new AppSettings();
+        return JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(SettingsFile)) ?? new AppSettings();
     }
 
-    public static void Save(AppSettings settings)
+    public static AppSettings Load(string pin)
     {
+        var encryptedFile = JsonSerializer.Deserialize<EncryptedSettingsFile>(File.ReadAllText(SettingsFile))!;
+        var key = DeriveKey(pin, encryptedFile.Salt);
+        var plaintext = new byte[encryptedFile.Ciphertext.Length];
+
+        using var aes = new AesGcm(key, TagSizeInBytes);
+        try
+        {
+            aes.Decrypt(encryptedFile.Nonce, encryptedFile.Ciphertext, encryptedFile.Tag, plaintext);
+        }
+        catch (AuthenticationTagMismatchException)
+        {
+            throw new WrongPinException();
+        }
+
+        return JsonSerializer.Deserialize<AppSettings>(plaintext)!;
+    }
+
+    public static void Save(AppSettings settings, string pin)
+    {
+        var plaintext = JsonSerializer.SerializeToUtf8Bytes(settings);
+        var encryptedFile = new EncryptedSettingsFile
+        {
+            Salt = RandomNumberGenerator.GetBytes(SaltSizeInBytes),
+            Nonce = RandomNumberGenerator.GetBytes(NonceSizeInBytes),
+            Tag = new byte[TagSizeInBytes],
+            Ciphertext = new byte[plaintext.Length],
+        };
+
+        var key = DeriveKey(pin, encryptedFile.Salt);
+        using var aes = new AesGcm(key, TagSizeInBytes);
+        aes.Encrypt(encryptedFile.Nonce, plaintext, encryptedFile.Ciphertext, encryptedFile.Tag);
+
         Directory.CreateDirectory(Path.GetDirectoryName(SettingsFile)!);
-        File.WriteAllText(SettingsFile, JsonSerializer.Serialize(settings, JsonOptions));
+        File.WriteAllText(SettingsFile, JsonSerializer.Serialize(encryptedFile));
+        if (!OperatingSystem.IsWindows())
+        {
+            File.SetUnixFileMode(SettingsFile, UnixFileMode.UserRead | UnixFileMode.UserWrite);
+        }
+    }
+
+    public static void Delete()
+    {
+        File.Delete(SettingsFile);
+    }
+
+    public static bool IsValidPin(string pin)
+    {
+        return pin.Length >= MinimumPinLength;
     }
 
     public static bool IsComplete(AppSettings settings)
@@ -54,5 +118,10 @@ public static class SettingsStore
         }
 
         return true;
+    }
+
+    private static byte[] DeriveKey(string pin, byte[] salt)
+    {
+        return Rfc2898DeriveBytes.Pbkdf2(pin, salt, KeyDerivationIterations, HashAlgorithmName.SHA256, KeySizeInBytes);
     }
 }

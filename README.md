@@ -6,7 +6,8 @@ Kjører på Windows, macOS og Linux (.NET 10).
 
 1. I WordPress: WooCommerce → Innstillinger → Avansert → REST API → Legg til nøkkel, med tilgang **Les/Skriv**.
 2. Start programmet. Første gang blir du bedt om innstillingene: WooCommerce-nøklene, Bring API-bruker/-nøkkel, kundenummer, produkt og avsender.
-   De lagres i `%APPDATA%\Shopify2Bring\settings.json` (Windows) eller `~/.config/Shopify2Bring/settings.json` (Linux), og deles av GUI og CLI.
+   Du velger også en PIN-kode (minst 4 tegn). Innstillingene krypteres med den og lagres i `%APPDATA%\Shopify2Bring\settings.json` (Windows) eller `~/.config/Shopify2Bring/settings.json` (Linux), og deles av GUI og CLI.
+   PIN-koden spørres om ved hver oppstart. Glemmer du den, må innstillingene legges inn på nytt («Glemt PIN» i GUI, `--glemt-pin` i CLI).
 3. Slå på **Testmodus** for å prøve uten å lage ekte sendinger.
 
 ## GUI
@@ -16,7 +17,7 @@ Kjører på Windows, macOS og Linux (.NET 10).
 ## CLI (for svake maskiner)
 
 `dotnet run --project CLI` (eller `bring-etiketter` etter publisering). Viser bare ordre som ikke har fått etikett, alle forhåndsvalgt.
-Mellomrom fjerner/velger, Enter bestiller og åpner PDF-en. `--innstillinger` endrer innstillingene.
+Mellomrom fjerner/velger, Enter bestiller og åpner PDF-en. `--innstillinger` endrer innstillingene og PIN-koden.
 
 ## Hva skjer med ordren
 

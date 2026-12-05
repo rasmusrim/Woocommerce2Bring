@@ -35,7 +35,13 @@
         <Grid Classes="field" ColumnDefinitions="170,*"><TextBlock Text="Postnummer" /><TextBox Grid.Column="1" x:Name="SenderPostalCodeTextBox" /></Grid>
         <Grid Classes="field" ColumnDefinitions="170,*"><TextBlock Text="Sted" /><TextBox Grid.Column="1" x:Name="SenderCityTextBox" /></Grid>
 
-        <TextBlock x:Name="ErrorText" Foreground="DarkRed" Margin="0,12,0,0" IsVisible="False" Text="Alle feltene må fylles ut." />
+        <TextBlock Classes="heading" Text="PIN-kode" />
+        <TextBlock x:Name="PinHintText" TextWrapping="Wrap" Foreground="DimGray" Margin="0,0,0,4"
+                   Text="Minst 4 tegn. Innstillingene krypteres med PIN-koden. Glemmer du den, må alt legges inn på nytt." />
+        <Grid Classes="field" ColumnDefinitions="170,*"><TextBlock Text="Ny PIN-kode" /><TextBox Grid.Column="1" x:Name="PinTextBox" PasswordChar="•" /></Grid>
+        <Grid Classes="field" ColumnDefinitions="170,*"><TextBlock Text="Gjenta PIN-kode" /><TextBox Grid.Column="1" x:Name="RepeatPinTextBox" PasswordChar="•" /></Grid>
+
+        <TextBlock x:Name="ErrorText" Foreground="DarkRed" Margin="0,12,0,0" IsVisible="False" />
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,16,0,0">
             <Button Content="Avbryt" IsCancel="True" Click="CancelButton_OnClick" />
             <Button Content="Lagre" IsDefault="True" Classes="accent" Click="SaveButton_OnClick" />

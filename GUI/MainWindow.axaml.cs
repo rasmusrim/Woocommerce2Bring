@@ -8,18 +8,20 @@ namespace GUI;
 
 public partial class MainWindow : Window
 {
-    private AppSettings _settings = SettingsStore.Load();
+    private AppSettings _settings = new();
+    private string _pin = "";
 
     public MainWindow()
     {
         InitializeComponent();
-        ShowTestMode();
     }
 
     private async void Window_OnOpened(object? sender, EventArgs e)
     {
-        if (!SettingsStore.IsComplete(_settings) && !await EditSettings())
+        var isUnlocked = await Unlock();
+        if (!isUnlocked)
         {
+            Close();
             return;
         }
 
@@ -107,15 +109,39 @@ public partial class MainWindow : Window
         }
     }
 
+    private async Task<bool> Unlock()
+    {
+        if (SettingsStore.HasEncryptedSettings())
+        {
+            var pinWindow = new PinWindow();
+            if (await pinWindow.ShowDialog<bool>(this))
+            {
+                _settings = pinWindow.Settings;
+                _pin = pinWindow.Pin;
+                ShowTestMode();
+                return true;
+            }
+
+            if (!pinWindow.SettingsWereDeleted)
+            {
+                return false;
+            }
+        }
+
+        _settings = SettingsStore.LoadUnencryptedOrDefault();
+        return await EditSettings();
+    }
+
     private async Task<bool> EditSettings()
     {
-        var settingsWindow = new SettingsWindow(SettingsStore.Load());
+        var settingsWindow = new SettingsWindow(_settings, _pin);
         if (!await settingsWindow.ShowDialog<bool>(this))
         {
             return false;
         }
 
-        _settings = SettingsStore.Load();
+        _settings = settingsWindow.Settings;
+        _pin = settingsWindow.Pin;
         ShowTestMode();
         return true;
     }

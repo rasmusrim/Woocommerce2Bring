@@ -1,3 +1,4 @@
+using Shopify2Bring;
 using Shopify2Bring.Types;
 using Spectre.Console;
 
@@ -24,6 +25,55 @@ public static class SettingsPrompt
         settings.Sender.AddressLine = Ask("Avsender adresse", settings.Sender.AddressLine, false);
         settings.Sender.PostalCode = Ask("Avsender postnummer", settings.Sender.PostalCode, false);
         settings.Sender.City = Ask("Avsender sted", settings.Sender.City, false);
+    }
+
+    public static AppSettings Unlock(out string pin)
+    {
+        while (true)
+        {
+            pin = AnsiConsole.Prompt(new TextPrompt<string>("PIN-kode:").Secret());
+            try
+            {
+                return SettingsStore.Load(pin);
+            }
+            catch (WrongPinException)
+            {
+                AnsiConsole.MarkupLine("[red]Feil PIN-kode.[/] Glemt den? Kjør med [bold]--glemt-pin[/] for å legge inn innstillingene på nytt.");
+            }
+        }
+    }
+
+    public static string AskNewPin(string currentPin)
+    {
+        var question = $"Ny PIN-kode (minst {SettingsStore.MinimumPinLength} tegn)";
+        if (currentPin != "")
+        {
+            question += " [grey](Enter beholder nåværende)[/]";
+        }
+
+        while (true)
+        {
+            var pin = AnsiConsole.Prompt(new TextPrompt<string>(question + ":").Secret().AllowEmpty());
+            if (pin == "" && currentPin != "")
+            {
+                return currentPin;
+            }
+
+            if (!SettingsStore.IsValidPin(pin))
+            {
+                AnsiConsole.MarkupLine($"[red]PIN-koden må ha minst {SettingsStore.MinimumPinLength} tegn.[/]");
+                continue;
+            }
+
+            var repeatedPin = AnsiConsole.Prompt(new TextPrompt<string>("Gjenta PIN-kode:").Secret().AllowEmpty());
+            if (pin != repeatedPin)
+            {
+                AnsiConsole.MarkupLine("[red]PIN-kodene er ikke like.[/]");
+                continue;
+            }
+
+            return pin;
+        }
     }
 
     private static string Ask(string label, string currentValue, bool isSecret)

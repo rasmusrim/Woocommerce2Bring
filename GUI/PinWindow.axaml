@@ -1,0 +1,17 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="GUI.PinWindow"
+        Title="Bring-etiketter" Width="360" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner">
+    <StackPanel Margin="16" Spacing="8">
+        <TextBlock Text="PIN-kode" FontWeight="Bold" />
+        <TextBox x:Name="PinTextBox" PasswordChar="•" />
+        <TextBlock x:Name="ErrorText" Foreground="DarkRed" IsVisible="False" Text="Feil PIN-kode." />
+        <TextBlock x:Name="ForgotPinWarningText" TextWrapping="Wrap" IsVisible="False"
+                   Text="Alle innstillinger slettes og må legges inn på nytt. Trykk «Slett innstillinger» for å fortsette." />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,8,0,0">
+            <Button x:Name="ForgotPinButton" Content="Glemt PIN" Click="ForgotPinButton_OnClick" />
+            <Button x:Name="OpenButton" Content="Åpne" IsDefault="True" Classes="accent" Click="OpenButton_OnClick" />
+        </StackPanel>
+    </StackPanel>
+</Window>

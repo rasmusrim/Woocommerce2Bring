@@ -1,13 +1,30 @@
 using System.Diagnostics;
 using CLI;
 using Shopify2Bring;
+using Shopify2Bring.Types;
 using Spectre.Console;
 
-var settings = SettingsStore.Load();
-if (!SettingsStore.IsComplete(settings) || args.Contains("--innstillinger"))
+if (args.Contains("--glemt-pin"))
+{
+    SettingsStore.Delete();
+}
+
+AppSettings settings;
+var pin = "";
+if (SettingsStore.HasEncryptedSettings())
+{
+    settings = SettingsPrompt.Unlock(out pin);
+}
+else
+{
+    settings = SettingsStore.LoadUnencryptedOrDefault();
+}
+
+if (pin == "" || args.Contains("--innstillinger"))
 {
     SettingsPrompt.Edit(settings);
-    SettingsStore.Save(settings);
+    pin = SettingsPrompt.AskNewPin(pin);
+    SettingsStore.Save(settings, pin);
 }
 
 if (settings.Bring.TestMode)

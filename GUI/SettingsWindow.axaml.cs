@@ -7,16 +7,16 @@ namespace GUI;
 
 public partial class SettingsWindow : Window
 {
-    private readonly AppSettings _settings;
+    private readonly string _currentPin;
 
-    public SettingsWindow() : this(new AppSettings())
+    public SettingsWindow() : this(new AppSettings(), "")
     {
     }
 
-    public SettingsWindow(AppSettings settings)
+    public SettingsWindow(AppSettings settings, string currentPin)
     {
         InitializeComponent();
-        _settings = settings;
+        _currentPin = currentPin;
 
         StoreUrlTextBox.Text = settings.WooCommerce.StoreUrl;
         ConsumerKeyTextBox.Text = settings.WooCommerce.ConsumerKey;
@@ -33,39 +33,89 @@ public partial class SettingsWindow : Window
         SenderAddressTextBox.Text = settings.Sender.AddressLine;
         SenderPostalCodeTextBox.Text = settings.Sender.PostalCode;
         SenderCityTextBox.Text = settings.Sender.City;
+
+        if (currentPin != "")
+        {
+            PinHintText.Text = "La feltene stå tomme for å beholde PIN-koden.";
+        }
     }
+
+    public AppSettings Settings { get; private set; } = new();
+
+    public string Pin { get; private set; } = "";
 
     private void CancelButton_OnClick(object? sender, RoutedEventArgs e)
     {
         Close(false);
     }
 
-    private void SaveButton_OnClick(object? sender, RoutedEventArgs e)
+    private async void SaveButton_OnClick(object? sender, RoutedEventArgs e)
     {
-        _settings.WooCommerce.StoreUrl = ReadText(StoreUrlTextBox);
-        _settings.WooCommerce.ConsumerKey = ReadText(ConsumerKeyTextBox);
-        _settings.WooCommerce.ConsumerSecret = ReadText(ConsumerSecretTextBox);
-
-        _settings.Bring.ApiUid = ReadText(BringApiUidTextBox);
-        _settings.Bring.ApiKey = ReadText(BringApiKeyTextBox);
-        _settings.Bring.ApiClientUrl = ReadText(BringClientUrlTextBox);
-        _settings.Bring.CustomerNumber = ReadText(BringCustomerNumberTextBox);
-        _settings.Bring.DefaultProductId = ReadText(BringDefaultProductIdTextBox);
-        _settings.Bring.TestMode = TestModeCheckBox.IsChecked == true;
-
-        _settings.Sender.Name = ReadText(SenderNameTextBox);
-        _settings.Sender.AddressLine = ReadText(SenderAddressTextBox);
-        _settings.Sender.PostalCode = ReadText(SenderPostalCodeTextBox);
-        _settings.Sender.City = ReadText(SenderCityTextBox);
-
-        if (!SettingsStore.IsComplete(_settings))
+        var settings = ReadSettings();
+        if (!SettingsStore.IsComplete(settings))
         {
-            ErrorText.IsVisible = true;
+            ShowError("Alle feltene må fylles ut.");
             return;
         }
 
-        SettingsStore.Save(_settings);
+        var pin = PinTextBox.Text ?? "";
+        var repeatedPin = RepeatPinTextBox.Text ?? "";
+        var keepsCurrentPin = pin == "" && repeatedPin == "" && _currentPin != "";
+        if (keepsCurrentPin)
+        {
+            pin = _currentPin;
+        }
+        else if (!SettingsStore.IsValidPin(pin))
+        {
+            ShowError($"PIN-koden må ha minst {SettingsStore.MinimumPinLength} tegn.");
+            return;
+        }
+        else if (pin != repeatedPin)
+        {
+            ShowError("PIN-kodene er ikke like.");
+            return;
+        }
+
+        IsEnabled = false;
+        await Task.Run(() => SettingsStore.Save(settings, pin));
+        Settings = settings;
+        Pin = pin;
         Close(true);
+    }
+
+    private AppSettings ReadSettings()
+    {
+        return new AppSettings
+        {
+            WooCommerce = new WooCommerceSettings
+            {
+                StoreUrl = ReadText(StoreUrlTextBox),
+                ConsumerKey = ReadText(ConsumerKeyTextBox),
+                ConsumerSecret = ReadText(ConsumerSecretTextBox),
+            },
+            Bring = new BringConfig
+            {
+                ApiUid = ReadText(BringApiUidTextBox),
+                ApiKey = ReadText(BringApiKeyTextBox),
+                ApiClientUrl = ReadText(BringClientUrlTextBox),
+                CustomerNumber = ReadText(BringCustomerNumberTextBox),
+                DefaultProductId = ReadText(BringDefaultProductIdTextBox),
+                TestMode = TestModeCheckBox.IsChecked == true,
+            },
+            Sender = new SenderSettings
+            {
+                Name = ReadText(SenderNameTextBox),
+                AddressLine = ReadText(SenderAddressTextBox),
+                PostalCode = ReadText(SenderPostalCodeTextBox),
+                City = ReadText(SenderCityTextBox),
+            },
+        };
+    }
+
+    private void ShowError(string message)
+    {
+        ErrorText.Text = message;
+        ErrorText.IsVisible = true;
     }
 
     private static string ReadText(TextBox textBox)
