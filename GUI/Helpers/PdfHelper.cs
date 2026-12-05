@@ -1,38 +1,28 @@
 ﻿using System.IO;
-using System.Net;
-using PdfSharpCore.Pdf;
-using PdfSharpCore.Pdf.IO;
+using System.Net.Http;
+using PdfSharp.Pdf;
+using PdfSharp.Pdf.IO;
 
 namespace GUI.Helpers;
 
 public class PdfHelper
 {
- 
     public async Task DownloadAndMergePdf(List<string> pdfUrls, string outputFilePath)
     {
         var mergedPdf = new PdfDocument();
+        using var httpClient = new HttpClient();
 
-        using (var webClient = new WebClient())
+        foreach (var pdfUrl in pdfUrls)
         {
-            foreach (var pdfUrl in pdfUrls)
+            await using var pdfStream = new MemoryStream(await httpClient.GetByteArrayAsync(pdfUrl));
+            var pdfDocument = PdfReader.Open(pdfStream, PdfDocumentOpenMode.Import);
+
+            foreach (var page in pdfDocument.Pages)
             {
-                var tempFile = Path.GetTempFileName();
-
-                await webClient.DownloadFileTaskAsync(new Uri(pdfUrl), tempFile);
-
-                var pdfDocument = PdfReader.Open(tempFile, PdfDocumentOpenMode.Import);
-
-                foreach (var page in pdfDocument.Pages)
-                {
-                    mergedPdf.AddPage(page);
-                }
-
-                File.Delete(tempFile);
+                mergedPdf.AddPage(page);
             }
         }
 
         mergedPdf.Save(outputFilePath);
-        PdfReader.TestPdfFile(outputFilePath);
     }
-
 }
