@@ -5,7 +5,6 @@ public class BookShippingBody
 {
     public List<Consignment> Consignments { get; set; }
     public int SchemaVersion { get; set; }
-    public bool TestIndicator { get; set; }
 }
 
 public class Consignment

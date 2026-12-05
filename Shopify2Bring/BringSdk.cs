@@ -23,6 +23,10 @@ public class BringSdk
         request.Headers.Add("X-Mybring-API-Uid", _bringConfig.ApiUid);
         request.Headers.Add("X-Mybring-API-Key", _bringConfig.ApiKey);
         request.Headers.Add("X-Bring-Client-Url", _bringConfig.ApiClientUrl);
+        if (_bringConfig.TestMode)
+        {
+            request.Headers.Add("X-Bring-Test-Indicator", "true");
+        }
 
         request.Headers.Add("Accept", "application/json");
         request.RequestUri = new Uri("https://api.bring.com/booking-api/api/booking");
@@ -71,7 +75,6 @@ public class BringSdk
 
         var body = new BookShippingBody();
         body.SchemaVersion = 1;
-        body.TestIndicator = _bringConfig.TestMode;
 
         body.Consignments = new List<Consignment>();
         body.Consignments.Add(new Consignment
