@@ -9,6 +9,7 @@ namespace GUI;
 public partial class MainWindow : Window
 {
     private AppSettings _settings = new();
+    private List<OrderRow> _allRows = [];
     private string _pin = "";
 
     public MainWindow()
@@ -97,7 +98,8 @@ public partial class MainWindow : Window
                 rows.Add(new OrderRow(order, _settings.Bring.DefaultProductId));
             }
 
-            OrdersDataGrid.ItemsSource = rows;
+            _allRows = rows;
+            ShowVisibleRows();
         }
         catch (Exception exception)
         {
@@ -107,6 +109,32 @@ public partial class MainWindow : Window
         {
             SetBusy(false);
         }
+    }
+
+    private void ShowBookedCheckBox_OnIsCheckedChanged(object? sender, RoutedEventArgs e)
+    {
+        ShowVisibleRows();
+    }
+
+    private void OrdersDataGrid_OnLoadingRow(object? sender, DataGridRowEventArgs e)
+    {
+        var row = (OrderRow)e.Row.DataContext!;
+        e.Row.Classes.Set("booked", row.Order.IsBooked);
+    }
+
+    private void ShowVisibleRows()
+    {
+        var showBooked = ShowBookedCheckBox.IsChecked == true;
+        var visibleRows = new List<OrderRow>();
+        foreach (var row in _allRows)
+        {
+            if (row.Order.IsVisible(showBooked))
+            {
+                visibleRows.Add(row);
+            }
+        }
+
+        OrdersDataGrid.ItemsSource = visibleRows;
     }
 
     private async Task<bool> Unlock()

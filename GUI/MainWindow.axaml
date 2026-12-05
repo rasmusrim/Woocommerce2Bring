@@ -8,12 +8,18 @@
             <Button x:Name="RefreshButton" Content="Oppdater" Click="RefreshButton_OnClick" />
             <Button x:Name="SettingsButton" Content="Innstillinger" Click="SettingsButton_OnClick" />
             <Button x:Name="CreateLabelsButton" Content="Lag etiketter (PDF)" Classes="accent" Click="CreateLabelsButton_OnClick" />
+            <CheckBox x:Name="ShowBookedCheckBox" Content="Vis allerede bestilte (siste 7 dager)" Margin="8,0,0,0" IsCheckedChanged="ShowBookedCheckBox_OnIsCheckedChanged" />
             <TextBlock x:Name="TestModeText" Text="TESTMODUS" Foreground="DarkRed" FontWeight="Bold" VerticalAlignment="Center" Margin="8,0,0,0" IsVisible="False" />
         </StackPanel>
 
         <TextBox x:Name="StatusTextBox" DockPanel.Dock="Bottom" Height="120" IsReadOnly="True" TextWrapping="Wrap" />
 
-        <DataGrid x:Name="OrdersDataGrid" x:DataType="local:OrderRow" AutoGenerateColumns="False" SelectionMode="Single">
+        <DataGrid x:Name="OrdersDataGrid" x:DataType="local:OrderRow" AutoGenerateColumns="False" SelectionMode="Single" LoadingRow="OrdersDataGrid_OnLoadingRow">
+            <DataGrid.Styles>
+                <Style Selector="DataGridRow.booked">
+                    <Setter Property="Background" Value="#FFF1D6" />
+                </Style>
+            </DataGrid.Styles>
             <DataGrid.Columns>
                 <DataGridTemplateColumn Header="Velg">
                     <DataGridTemplateColumn.CellTemplate>
@@ -24,7 +30,13 @@
                 </DataGridTemplateColumn>
                 <DataGridTextColumn Header="Ordre nr." IsReadOnly="True" Binding="{Binding Order.Number}" />
                 <DataGridTextColumn Header="Dato" IsReadOnly="True" Binding="{Binding Order.DateCreated, StringFormat='{}{0:dd.MM.yyyy HH:mm}'}" />
-                <DataGridTextColumn Header="Etikett bestilt" IsReadOnly="True" Binding="{Binding Order.LabelBookedAt, StringFormat='{}{0:dd.MM.yyyy HH:mm}'}" />
+                <DataGridTemplateColumn Header="Etikett">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate x:DataType="local:OrderRow">
+                            <TextBlock Text="{Binding BookedText}" FontWeight="Bold" Foreground="#9A4A00" VerticalAlignment="Center" Margin="8,0" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
                 <DataGridTextColumn Header="Status" IsReadOnly="True" Binding="{Binding Order.StatusText}" />
                 <DataGridTextColumn Header="Frakt" IsReadOnly="True" Binding="{Binding Order.ShippingMethod}" />
                 <DataGridTextColumn Header="Bring-produkt" IsReadOnly="True" Binding="{Binding BringProductId}" />

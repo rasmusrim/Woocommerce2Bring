@@ -35,32 +35,36 @@ if (settings.Bring.TestMode)
 var allOrders = await AnsiConsole.Status().StartAsync("Henter ordre fra WooCommerce...",
     _ => new WooCommerceClient(settings.WooCommerce).GetUnfulfilledOrders());
 
-var ordersWithoutLabel = new List<Order>();
+var showBooked = args.Contains("--vis-bestilte");
+var visibleOrders = new List<Order>();
 foreach (var order in allOrders)
 {
-    if (order.LabelBookedAt == null)
+    if (order.IsVisible(showBooked))
     {
-        ordersWithoutLabel.Add(order);
+        visibleOrders.Add(order);
     }
 }
 
-if (ordersWithoutLabel.Count == 0)
+if (visibleOrders.Count == 0)
 {
     AnsiConsole.WriteLine("Ingen ordre venter på etikett.");
     return;
 }
 
 var prompt = new MultiSelectionPrompt<Order>()
-    .Title($"{ordersWithoutLabel.Count} ordre venter på etikett. Velg hvilke som skal bestilles:")
+    .Title($"{visibleOrders.Count} ordre. Velg hvilke som skal bestilles:")
     .PageSize(20)
     .NotRequired()
     .InstructionsText("[grey](Mellomrom velger/fjerner, Enter bestiller)[/]")
     .UseConverter(order => DescribeOrder(order, settings.Bring.DefaultProductId))
-    .AddChoices(ordersWithoutLabel);
+    .AddChoices(visibleOrders);
 
-foreach (var order in ordersWithoutLabel)
+foreach (var order in visibleOrders)
 {
-    prompt.Select(order);
+    if (!order.IsBooked)
+    {
+        prompt.Select(order);
+    }
 }
 
 var selectedOrders = AnsiConsole.Prompt(prompt);
@@ -86,5 +90,10 @@ static string DescribeOrder(Order order, string defaultProductId)
 
     var shipping = $"{order.ShippingMethod} ({order.BringProductIdOrDefault(defaultProductId)})";
     var line = $"#{order.Number}  {order.DateCreated:dd.MM}  {name}, {order.ShippingAddress1}, {order.ShippingZip} {order.ShippingCity}  {shipping}  [{order.StatusText}]";
+    if (order.IsBooked)
+    {
+        return $"[bold yellow]ALLEREDE BESTILT {order.LabelBookedAt:dd.MM HH:mm}[/]  " + Markup.Escape(line);
+    }
+
     return Markup.Escape(line);
 }

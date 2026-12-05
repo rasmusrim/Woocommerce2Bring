@@ -18,6 +18,25 @@ public class Order
     public string PickupPointId { get; set; } = "";
     public DateTime? LabelBookedAt { get; set; }
 
+    public const int BookedOrdersVisibleDays = 7;
+
+    public bool IsBooked => LabelBookedAt != null;
+
+    public bool IsVisible(bool showBooked)
+    {
+        if (!IsBooked)
+        {
+            return true;
+        }
+
+        if (!showBooked)
+        {
+            return false;
+        }
+
+        return DateCreated >= DateTime.Now.AddDays(-BookedOrdersVisibleDays);
+    }
+
     public string BringProductIdOrDefault(string defaultProductId)
     {
         if (BringProductId == "")
