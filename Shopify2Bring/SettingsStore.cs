@@ -38,7 +38,7 @@ public static class SettingsStore
             settings.Bring.ApiKey,
             settings.Bring.ApiClientUrl,
             settings.Bring.CustomerNumber,
-            settings.Bring.ProductId,
+            settings.Bring.DefaultProductId,
             settings.Sender.Name,
             settings.Sender.AddressLine,
             settings.Sender.PostalCode,

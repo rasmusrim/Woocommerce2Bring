@@ -14,7 +14,19 @@ public class Order
     public string ShippingCity { get; set; } = "";
     public string ShippingPhone { get; set; } = "";
     public string CountryCode { get; set; } = "";
+    public string BringProductId { get; set; } = "";
+    public string PickupPointId { get; set; } = "";
     public DateTime? LabelBookedAt { get; set; }
+
+    public string BringProductIdOrDefault(string defaultProductId)
+    {
+        if (BringProductId == "")
+        {
+            return defaultProductId;
+        }
+
+        return BringProductId;
+    }
 
     public string StatusText => Status switch
     {

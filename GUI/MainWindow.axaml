@@ -26,13 +26,14 @@
                 <DataGridTextColumn Header="Dato" IsReadOnly="True" Binding="{Binding Order.DateCreated, StringFormat='{}{0:dd.MM.yyyy HH:mm}'}" />
                 <DataGridTextColumn Header="Etikett bestilt" IsReadOnly="True" Binding="{Binding Order.LabelBookedAt, StringFormat='{}{0:dd.MM.yyyy HH:mm}'}" />
                 <DataGridTextColumn Header="Status" IsReadOnly="True" Binding="{Binding Order.StatusText}" />
+                <DataGridTextColumn Header="Frakt" IsReadOnly="True" Binding="{Binding Order.ShippingMethod}" />
+                <DataGridTextColumn Header="Bring-produkt" IsReadOnly="True" Binding="{Binding BringProductId}" />
                 <DataGridTextColumn Header="Navn" IsReadOnly="True" Binding="{Binding Order.ShippingName}" />
                 <DataGridTextColumn Header="Firma" IsReadOnly="True" Binding="{Binding Order.ShippingCompany}" />
                 <DataGridTextColumn Header="Adresse" IsReadOnly="True" Binding="{Binding Order.ShippingAddress1}" />
                 <DataGridTextColumn Header="Adresse 2" IsReadOnly="True" Binding="{Binding Order.ShippingAddress2}" />
                 <DataGridTextColumn Header="Postnr." IsReadOnly="True" Binding="{Binding Order.ShippingZip}" />
                 <DataGridTextColumn Header="Sted" IsReadOnly="True" Binding="{Binding Order.ShippingCity}" />
-                <DataGridTextColumn Header="Frakt" IsReadOnly="True" Binding="{Binding Order.ShippingMethod}" />
             </DataGrid.Columns>
         </DataGrid>
     </DockPanel>

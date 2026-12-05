@@ -26,7 +26,7 @@ public partial class SettingsWindow : Window
         BringApiKeyTextBox.Text = settings.Bring.ApiKey;
         BringClientUrlTextBox.Text = settings.Bring.ApiClientUrl;
         BringCustomerNumberTextBox.Text = settings.Bring.CustomerNumber;
-        BringProductIdTextBox.Text = settings.Bring.ProductId;
+        BringDefaultProductIdTextBox.Text = settings.Bring.DefaultProductId;
         TestModeCheckBox.IsChecked = settings.Bring.TestMode;
 
         SenderNameTextBox.Text = settings.Sender.Name;
@@ -50,7 +50,7 @@ public partial class SettingsWindow : Window
         _settings.Bring.ApiKey = ReadText(BringApiKeyTextBox);
         _settings.Bring.ApiClientUrl = ReadText(BringClientUrlTextBox);
         _settings.Bring.CustomerNumber = ReadText(BringCustomerNumberTextBox);
-        _settings.Bring.ProductId = ReadText(BringProductIdTextBox);
+        _settings.Bring.DefaultProductId = ReadText(BringDefaultProductIdTextBox);
         _settings.Bring.TestMode = TestModeCheckBox.IsChecked == true;
 
         _settings.Sender.Name = ReadText(SenderNameTextBox);

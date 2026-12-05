@@ -26,7 +26,7 @@
         <Grid Classes="field" ColumnDefinitions="170,*"><TextBlock Text="API-nøkkel" /><TextBox Grid.Column="1" x:Name="BringApiKeyTextBox" PasswordChar="•" /></Grid>
         <Grid Classes="field" ColumnDefinitions="170,*"><TextBlock Text="Client URL" /><TextBox Grid.Column="1" x:Name="BringClientUrlTextBox" /></Grid>
         <Grid Classes="field" ColumnDefinitions="170,*"><TextBlock Text="Kundenummer" /><TextBox Grid.Column="1" x:Name="BringCustomerNumberTextBox" /></Grid>
-        <Grid Classes="field" ColumnDefinitions="170,*"><TextBlock Text="Produkt-ID" /><TextBox Grid.Column="1" x:Name="BringProductIdTextBox" /></Grid>
+        <Grid Classes="field" ColumnDefinitions="170,*"><TextBlock Text="Standard produkt-ID" /><TextBox Grid.Column="1" x:Name="BringDefaultProductIdTextBox" ToolTip.Tip="Brukes når ordren ikke har Bring-frakt, f.eks. fri frakt" /></Grid>
         <CheckBox x:Name="TestModeCheckBox" Margin="0,6,0,0" Content="Testmodus (bestillinger sendes som test til Bring)" />
 
         <TextBlock Classes="heading" Text="Avsender" />

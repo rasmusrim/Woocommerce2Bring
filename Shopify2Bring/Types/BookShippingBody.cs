@@ -37,6 +37,13 @@ public class Parties
     public Party Consignor { get; set; }
     public Party Recipient { get; set; }
     public Party Sender { get; set; }
+    public PickupPoint? PickupPoint { get; set; }
+}
+
+public class PickupPoint
+{
+    public string Id { get; set; }
+    public string CountryCode { get; set; }
 }
 
 public class Party

@@ -38,7 +38,7 @@ var prompt = new MultiSelectionPrompt<Order>()
     .PageSize(20)
     .NotRequired()
     .InstructionsText("[grey](Mellomrom velger/fjerner, Enter bestiller)[/]")
-    .UseConverter(DescribeOrder)
+    .UseConverter(order => DescribeOrder(order, settings.Bring.DefaultProductId))
     .AddChoices(ordersWithoutLabel);
 
 foreach (var order in ordersWithoutLabel)
@@ -59,7 +59,7 @@ if (pdfFile != null)
     Process.Start(new ProcessStartInfo(pdfFile) { UseShellExecute = true });
 }
 
-static string DescribeOrder(Order order)
+static string DescribeOrder(Order order, string defaultProductId)
 {
     var name = order.ShippingName;
     if (!string.IsNullOrWhiteSpace(order.ShippingCompany))
@@ -67,6 +67,7 @@ static string DescribeOrder(Order order)
         name = $"{order.ShippingCompany} ({order.ShippingName})";
     }
 
-    var line = $"#{order.Number}  {order.DateCreated:dd.MM}  {name}, {order.ShippingAddress1}, {order.ShippingZip} {order.ShippingCity}  [{order.StatusText}]";
+    var shipping = $"{order.ShippingMethod} ({order.BringProductIdOrDefault(defaultProductId)})";
+    var line = $"#{order.Number}  {order.DateCreated:dd.MM}  {name}, {order.ShippingAddress1}, {order.ShippingZip} {order.ShippingCity}  {shipping}  [{order.StatusText}]";
     return Markup.Escape(line);
 }

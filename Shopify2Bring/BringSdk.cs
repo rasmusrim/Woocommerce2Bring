@@ -63,6 +63,12 @@ public class BringSdk
             countryCode = "NO";
         }
 
+        PickupPoint? pickupPoint = null;
+        if (order.PickupPointId != "")
+        {
+            pickupPoint = new PickupPoint { Id = order.PickupPointId, CountryCode = countryCode };
+        }
+
         var body = new BookShippingBody();
         body.SchemaVersion = 1;
         body.TestIndicator = _bringConfig.TestMode;
@@ -95,6 +101,7 @@ public class BringSdk
                     CountryCode = "NO",
                     Name = _sender.Name,
                 },
+                PickupPoint = pickupPoint,
             },
             Packages = new List<Package>
             {
@@ -111,7 +118,7 @@ public class BringSdk
             },
             Product = new Product
             {
-                Id = _bringConfig.ProductId,
+                Id = order.BringProductIdOrDefault(_bringConfig.DefaultProductId),
                 CustomerNumber = _bringConfig.CustomerNumber
             },
             ShippingDateTime = DateTime.Now.ToString("o")

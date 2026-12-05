@@ -81,9 +81,14 @@ public class WooCommerceClient
         }
 
         var shippingMethod = "";
+        var bringProductId = "";
+        var pickupPointId = "";
         if (wooCommerceOrder.ShippingLines.Count > 0)
         {
-            shippingMethod = wooCommerceOrder.ShippingLines[0].MethodTitle;
+            var shippingLine = wooCommerceOrder.ShippingLines[0];
+            shippingMethod = shippingLine.MethodTitle;
+            bringProductId = FindMetaText(shippingLine.MetaData, "bring_product");
+            pickupPointId = FindMetaText(shippingLine.MetaData, "pickup_point_id");
         }
 
         return new Order
@@ -102,23 +107,55 @@ public class WooCommerceClient
             ShippingCity = address.City,
             ShippingPhone = phone,
             CountryCode = address.Country,
+            BringProductId = bringProductId,
+            PickupPointId = pickupPointId,
             LabelBookedAt = FindLabelBookedAt(wooCommerceOrder.MetaData),
         };
     }
 
     private static DateTime? FindLabelBookedAt(List<WooCommerceMetaData> metaData)
     {
-        foreach (var entry in metaData)
+        var labelBookedAt = FindMetaText(metaData, LabelBookedAtMetaKey);
+        if (labelBookedAt == "")
         {
-            if (entry.Key != LabelBookedAtMetaKey || entry.Value.ValueKind != JsonValueKind.String)
-            {
-                continue;
-            }
-
-            return DateTime.Parse(entry.Value.GetString()!);
+            return null;
         }
 
-        return null;
+        return DateTime.Parse(labelBookedAt);
+    }
+
+    private static string FindMetaText(List<WooCommerceMetaData> metaData, string key)
+    {
+        foreach (var entry in metaData)
+        {
+            if (entry.Key == key)
+            {
+                return ToText(entry.Value);
+            }
+        }
+
+        return "";
+    }
+
+    // Fraktguiden has stored pickup_point_id both as a plain id and as an object with an "id" property.
+    private static string ToText(JsonElement value)
+    {
+        if (value.ValueKind == JsonValueKind.String)
+        {
+            return value.GetString()!;
+        }
+
+        if (value.ValueKind == JsonValueKind.Number)
+        {
+            return value.GetRawText();
+        }
+
+        if (value.ValueKind == JsonValueKind.Object && value.TryGetProperty("id", out var id))
+        {
+            return ToText(id);
+        }
+
+        return "";
     }
 
     private static StringContent ToJsonContent(object body)

@@ -92,7 +92,7 @@ public partial class MainWindow : Window
             var rows = new List<OrderRow>();
             foreach (var order in orders)
             {
-                rows.Add(new OrderRow(order));
+                rows.Add(new OrderRow(order, _settings.Bring.DefaultProductId));
             }
 
             OrdersDataGrid.ItemsSource = rows;

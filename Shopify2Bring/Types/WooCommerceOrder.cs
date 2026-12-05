@@ -34,6 +34,7 @@ public class WooCommerceAddress
 public class WooCommerceShippingLine
 {
     public string MethodTitle { get; set; } = "";
+    public List<WooCommerceMetaData> MetaData { get; set; } = [];
 }
 
 public class WooCommerceMetaData

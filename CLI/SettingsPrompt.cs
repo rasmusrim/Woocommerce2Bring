@@ -17,7 +17,7 @@ public static class SettingsPrompt
         settings.Bring.ApiKey = Ask("Bring API-nøkkel", settings.Bring.ApiKey, true);
         settings.Bring.ApiClientUrl = Ask("Bring client URL", settings.Bring.ApiClientUrl, false);
         settings.Bring.CustomerNumber = Ask("Bring kundenummer", settings.Bring.CustomerNumber, false);
-        settings.Bring.ProductId = Ask("Bring produkt-ID", settings.Bring.ProductId, false);
+        settings.Bring.DefaultProductId = Ask("Bring standard produkt-ID (brukes når ordren ikke har Bring-frakt)", settings.Bring.DefaultProductId, false);
         settings.Bring.TestMode = AnsiConsole.Confirm("Testmodus?", settings.Bring.TestMode);
 
         settings.Sender.Name = Ask("Avsender navn", settings.Sender.Name, false);
