@@ -1,7 +1,7 @@
 using PdfSharp.Pdf;
 using PdfSharp.Pdf.IO;
 
-namespace Shopify2Bring;
+namespace Woocommerce2Bring;
 
 public static class PdfHelper
 {

@@ -1,8 +1,8 @@
 ﻿using System.Text;
 using System.Text.Json;
-using Shopify2Bring.Types;
+using Woocommerce2Bring.Types;
 
-namespace Shopify2Bring;
+namespace Woocommerce2Bring;
 
 public class BringSdk
 {

@@ -1,4 +1,4 @@
-namespace Shopify2Bring.Types;
+namespace Woocommerce2Bring.Types;
 
 public class EncryptedSettingsFile
 {

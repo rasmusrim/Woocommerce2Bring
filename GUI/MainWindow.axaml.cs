@@ -1,8 +1,8 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
-using Shopify2Bring;
-using Shopify2Bring.Types;
+using Woocommerce2Bring;
+using Woocommerce2Bring.Types;
 
 namespace GUI;
 

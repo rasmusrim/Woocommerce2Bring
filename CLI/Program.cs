@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using CLI;
-using Shopify2Bring;
-using Shopify2Bring.Types;
+using Woocommerce2Bring;
+using Woocommerce2Bring.Types;
 using Spectre.Console;
 
 if (args.Contains("--glemt-pin"))

@@ -1,8 +1,8 @@
 using System.Security.Cryptography;
 using System.Text.Json;
-using Shopify2Bring.Types;
+using Woocommerce2Bring.Types;
 
-namespace Shopify2Bring;
+namespace Woocommerce2Bring;
 
 public static class SettingsStore
 {
@@ -14,8 +14,19 @@ public static class SettingsStore
     private const int NonceSizeInBytes = 12;
     private const int TagSizeInBytes = 16;
 
-    private static readonly string SettingsFile = Path.Join(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Shopify2Bring", "settings.json");
+    private static readonly string ApplicationDataFolder = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+    private static readonly string SettingsFolder = Path.Join(ApplicationDataFolder, "Woocommerce2Bring");
+    private static readonly string SettingsFile = Path.Join(SettingsFolder, "settings.json");
+
+    // The program was called Shopify2Bring and kept its settings in a folder with that name.
+    static SettingsStore()
+    {
+        var oldSettingsFolder = Path.Join(ApplicationDataFolder, "Shopify2Bring");
+        if (Directory.Exists(oldSettingsFolder) && !Directory.Exists(SettingsFolder))
+        {
+            Directory.Move(oldSettingsFolder, SettingsFolder);
+        }
+    }
 
     public static bool HasEncryptedSettings()
     {
@@ -73,7 +84,7 @@ public static class SettingsStore
         using var aes = new AesGcm(key, TagSizeInBytes);
         aes.Encrypt(encryptedFile.Nonce, plaintext, encryptedFile.Ciphertext, encryptedFile.Tag);
 
-        Directory.CreateDirectory(Path.GetDirectoryName(SettingsFile)!);
+        Directory.CreateDirectory(SettingsFolder);
         File.WriteAllText(SettingsFile, JsonSerializer.Serialize(encryptedFile));
         if (!OperatingSystem.IsWindows())
         {

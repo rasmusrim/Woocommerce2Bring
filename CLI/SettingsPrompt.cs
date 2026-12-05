@@ -1,6 +1,6 @@
 using System.Globalization;
-using Shopify2Bring;
-using Shopify2Bring.Types;
+using Woocommerce2Bring;
+using Woocommerce2Bring.Types;
 using Spectre.Console;
 
 namespace CLI;

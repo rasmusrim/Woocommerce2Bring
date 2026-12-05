@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Shopify2Bring.Types;
+namespace Woocommerce2Bring.Types;
 
 public class WooCommerceOrder
 {
