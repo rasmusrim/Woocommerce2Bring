@@ -7,6 +7,9 @@ namespace GUI;
 
 public partial class SettingsWindow : Window
 {
+    private const string SavedSecretPlaceholder = "Lagret – skriv ny for å erstatte";
+
+    private readonly AppSettings _currentSettings;
     private readonly string _currentPin;
 
     public SettingsWindow() : this(new AppSettings(), "")
@@ -16,14 +19,15 @@ public partial class SettingsWindow : Window
     public SettingsWindow(AppSettings settings, string currentPin)
     {
         InitializeComponent();
+        _currentSettings = settings;
         _currentPin = currentPin;
 
         StoreUrlTextBox.Text = settings.WooCommerce.StoreUrl;
-        ConsumerKeyTextBox.Text = settings.WooCommerce.ConsumerKey;
-        ConsumerSecretTextBox.Text = settings.WooCommerce.ConsumerSecret;
+        ShowSecretAsSaved(ConsumerKeyTextBox, settings.WooCommerce.ConsumerKey);
+        ShowSecretAsSaved(ConsumerSecretTextBox, settings.WooCommerce.ConsumerSecret);
 
         BringApiUidTextBox.Text = settings.Bring.ApiUid;
-        BringApiKeyTextBox.Text = settings.Bring.ApiKey;
+        ShowSecretAsSaved(BringApiKeyTextBox, settings.Bring.ApiKey);
         BringClientUrlTextBox.Text = settings.Bring.ApiClientUrl;
         BringCustomerNumberTextBox.Text = settings.Bring.CustomerNumber;
         BringDefaultProductIdTextBox.Text = settings.Bring.DefaultProductId;
@@ -90,13 +94,13 @@ public partial class SettingsWindow : Window
             WooCommerce = new WooCommerceSettings
             {
                 StoreUrl = ReadText(StoreUrlTextBox),
-                ConsumerKey = ReadText(ConsumerKeyTextBox),
-                ConsumerSecret = ReadText(ConsumerSecretTextBox),
+                ConsumerKey = ReadSecret(ConsumerKeyTextBox, _currentSettings.WooCommerce.ConsumerKey),
+                ConsumerSecret = ReadSecret(ConsumerSecretTextBox, _currentSettings.WooCommerce.ConsumerSecret),
             },
             Bring = new BringConfig
             {
                 ApiUid = ReadText(BringApiUidTextBox),
-                ApiKey = ReadText(BringApiKeyTextBox),
+                ApiKey = ReadSecret(BringApiKeyTextBox, _currentSettings.Bring.ApiKey),
                 ApiClientUrl = ReadText(BringClientUrlTextBox),
                 CustomerNumber = ReadText(BringCustomerNumberTextBox),
                 DefaultProductId = ReadText(BringDefaultProductIdTextBox),
@@ -116,6 +120,25 @@ public partial class SettingsWindow : Window
     {
         ErrorText.Text = message;
         ErrorText.IsVisible = true;
+    }
+
+    private static void ShowSecretAsSaved(TextBox textBox, string savedValue)
+    {
+        if (savedValue != "")
+        {
+            textBox.PlaceholderText = SavedSecretPlaceholder;
+        }
+    }
+
+    private static string ReadSecret(TextBox textBox, string savedValue)
+    {
+        var newValue = ReadText(textBox);
+        if (newValue == "")
+        {
+            return savedValue;
+        }
+
+        return newValue;
     }
 
     private static string ReadText(TextBox textBox)
