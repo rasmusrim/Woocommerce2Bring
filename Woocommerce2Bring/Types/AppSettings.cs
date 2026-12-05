@@ -27,7 +27,7 @@ public class SenderSettings
 public class PackageSettings
 {
     public double WeightInKg { get; set; }
-    public int LengthInCm { get; set; }
-    public int WidthInCm { get; set; }
-    public int HeightInCm { get; set; }
+    public int LengthInCm { get; set; } = 9;
+    public int WidthInCm { get; set; } = 14;
+    public int HeightInCm { get; set; } = 1;
 }
