@@ -12,11 +12,11 @@ Kjører på Windows, macOS og Linux (.NET 10).
 
 ## GUI
 
-`dotnet run --project GUI`. Viser ordre som ikke har fått etikett, alle avkrysset. «Vis allerede bestilte» viser også de som har fått etikett (bestilt de siste 7 dagene), uten kryss og tydelig merket. Trykk «Lag etiketter (PDF)».
+`dotnet run --project GUI`. Viser ordre som ikke har fått etikett, alle avkrysset. «Vis allerede bestilte» viser også de som har fått etikett (ordre lagt inn de siste 7 dagene), uten kryss og tydelig merket. Trykk «Lag etiketter (PDF)».
 
 ## CLI (for svake maskiner)
 
-`dotnet run --project CLI` (eller `bring-etiketter` etter publisering). Viser ordre som ikke har fått etikett, alle forhåndsvalgt. `--vis-bestilte` tar med de som har fått etikett de siste 7 dagene, uten kryss.
+`dotnet run --project CLI` (eller `bring-etiketter` etter publisering). Viser ordre som ikke har fått etikett, alle forhåndsvalgt. `--vis-bestilte` tar med de som har fått etikett, for ordre lagt inn de siste 7 dagene, uten kryss.
 Mellomrom fjerner/velger, Enter bestiller og åpner PDF-en. `--innstillinger` endrer innstillingene og PIN-koden.
 
 ## Hva skjer med ordren

@@ -5,19 +5,29 @@ public class AppSettings
     public WooCommerceSettings WooCommerce { get; set; } = new();
     public BringConfig Bring { get; set; } = new();
     public SenderSettings Sender { get; set; } = new();
+    public PackageSettings Package { get; set; } = new();
 }
 
 public class WooCommerceSettings
 {
-    public string StoreUrl { get; set; } = "https://betlehemforlag.no";
+    public string StoreUrl { get; set; } = "";
     public string ConsumerKey { get; set; } = "";
     public string ConsumerSecret { get; set; } = "";
 }
 
 public class SenderSettings
 {
-    public string Name { get; set; } = "Betlehem forlag AS";
-    public string AddressLine { get; set; } = "Frydenbergveien 8";
-    public string PostalCode { get; set; } = "3160";
-    public string City { get; set; } = "Stokke";
+    public string Name { get; set; } = "";
+    public string AddressLine { get; set; } = "";
+    public string PostalCode { get; set; } = "";
+    public string City { get; set; } = "";
+    public string CountryCode { get; set; } = "";
+}
+
+public class PackageSettings
+{
+    public double WeightInKg { get; set; }
+    public int LengthInCm { get; set; }
+    public int WidthInCm { get; set; }
+    public int HeightInCm { get; set; }
 }

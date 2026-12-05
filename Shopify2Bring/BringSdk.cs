@@ -10,11 +10,13 @@ public class BringSdk
 
     private readonly BringConfig _bringConfig;
     private readonly SenderSettings _sender;
+    private readonly PackageSettings _package;
 
-    public BringSdk(BringConfig bringConfig, SenderSettings sender)
+    public BringSdk(AppSettings settings)
     {
-        _bringConfig = bringConfig;
-        _sender = sender;
+        _bringConfig = settings.Bring;
+        _sender = settings.Sender;
+        _package = settings.Package;
     }
 
     public BookingResponse.Consignment Book(Order order)
@@ -64,7 +66,7 @@ public class BringSdk
         var countryCode = order.CountryCode;
         if (string.IsNullOrWhiteSpace(countryCode))
         {
-            countryCode = "NO";
+            countryCode = _sender.CountryCode;
         }
 
         PickupPoint? pickupPoint = null;
@@ -101,7 +103,7 @@ public class BringSdk
                     AddressLine = _sender.AddressLine,
                     City = _sender.City,
                     PostalCode = _sender.PostalCode,
-                    CountryCode = "NO",
+                    CountryCode = _sender.CountryCode,
                     Name = _sender.Name,
                 },
                 PickupPoint = pickupPoint,
@@ -110,12 +112,12 @@ public class BringSdk
             {
                 new Package
                 {
-                    WeightInKg = 1,
+                    WeightInKg = _package.WeightInKg,
                     Dimensions = new Dimensions
                     {
-                        HeightInCm = 1,
-                        LengthInCm = 1,
-                        WidthInCm = 1
+                        HeightInCm = _package.HeightInCm,
+                        LengthInCm = _package.LengthInCm,
+                        WidthInCm = _package.WidthInCm
                     }
                 }
             },

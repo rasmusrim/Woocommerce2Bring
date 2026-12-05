@@ -1,3 +1,4 @@
+using System.Globalization;
 using Shopify2Bring;
 using Shopify2Bring.Types;
 using Spectre.Console;
@@ -25,6 +26,12 @@ public static class SettingsPrompt
         settings.Sender.AddressLine = Ask("Avsender adresse", settings.Sender.AddressLine, false);
         settings.Sender.PostalCode = Ask("Avsender postnummer", settings.Sender.PostalCode, false);
         settings.Sender.City = Ask("Avsender sted", settings.Sender.City, false);
+        settings.Sender.CountryCode = Ask("Avsender landkode (f.eks. NO)", settings.Sender.CountryCode, false).ToUpperInvariant();
+
+        settings.Package.WeightInKg = AskNumber("Pakkevekt (kg)", settings.Package.WeightInKg);
+        settings.Package.LengthInCm = (int)AskNumber("Pakkelengde (cm)", settings.Package.LengthInCm);
+        settings.Package.WidthInCm = (int)AskNumber("Pakkebredde (cm)", settings.Package.WidthInCm);
+        settings.Package.HeightInCm = (int)AskNumber("Pakkehøyde (cm)", settings.Package.HeightInCm);
     }
 
     public static AppSettings Unlock(out string pin)
@@ -73,6 +80,27 @@ public static class SettingsPrompt
             }
 
             return pin;
+        }
+    }
+
+    private static double AskNumber(string label, double currentValue)
+    {
+        var currentText = "";
+        if (currentValue > 0)
+        {
+            currentText = currentValue.ToString(CultureInfo.InvariantCulture);
+        }
+
+        while (true)
+        {
+            var answer = Ask(label, currentText, false).Replace(',', '.');
+            if (double.TryParse(answer, NumberStyles.Number, CultureInfo.InvariantCulture, out var value) && value > 0)
+            {
+                return value;
+            }
+
+            AnsiConsole.MarkupLine("[red]Må være et tall større enn 0.[/]");
+            currentText = "";
         }
     }
 

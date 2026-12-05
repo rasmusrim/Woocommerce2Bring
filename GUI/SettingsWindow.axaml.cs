@@ -1,3 +1,4 @@
+using System.Globalization;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Shopify2Bring;
@@ -37,6 +38,12 @@ public partial class SettingsWindow : Window
         SenderAddressTextBox.Text = settings.Sender.AddressLine;
         SenderPostalCodeTextBox.Text = settings.Sender.PostalCode;
         SenderCityTextBox.Text = settings.Sender.City;
+        SenderCountryCodeTextBox.Text = settings.Sender.CountryCode;
+
+        PackageWeightTextBox.Text = ShowNumber(settings.Package.WeightInKg);
+        PackageLengthTextBox.Text = ShowNumber(settings.Package.LengthInCm);
+        PackageWidthTextBox.Text = ShowNumber(settings.Package.WidthInCm);
+        PackageHeightTextBox.Text = ShowNumber(settings.Package.HeightInCm);
 
         if (currentPin != "")
         {
@@ -58,7 +65,7 @@ public partial class SettingsWindow : Window
         var settings = ReadSettings();
         if (!SettingsStore.IsComplete(settings))
         {
-            ShowError("Alle feltene må fylles ut.");
+            ShowError("Alle feltene må fylles ut. Vekt og mål må være tall større enn 0.");
             return;
         }
 
@@ -112,6 +119,14 @@ public partial class SettingsWindow : Window
                 AddressLine = ReadText(SenderAddressTextBox),
                 PostalCode = ReadText(SenderPostalCodeTextBox),
                 City = ReadText(SenderCityTextBox),
+                CountryCode = ReadText(SenderCountryCodeTextBox).ToUpperInvariant(),
+            },
+            Package = new PackageSettings
+            {
+                WeightInKg = ReadNumber(PackageWeightTextBox),
+                LengthInCm = (int)ReadNumber(PackageLengthTextBox),
+                WidthInCm = (int)ReadNumber(PackageWidthTextBox),
+                HeightInCm = (int)ReadNumber(PackageHeightTextBox),
             },
         };
     }
@@ -139,6 +154,27 @@ public partial class SettingsWindow : Window
         }
 
         return newValue;
+    }
+
+    private static string ShowNumber(double value)
+    {
+        if (value == 0)
+        {
+            return "";
+        }
+
+        return value.ToString(CultureInfo.InvariantCulture);
+    }
+
+    private static double ReadNumber(TextBox textBox)
+    {
+        var text = ReadText(textBox).Replace(',', '.');
+        if (!double.TryParse(text, NumberStyles.Number, CultureInfo.InvariantCulture, out var value))
+        {
+            return 0;
+        }
+
+        return value;
     }
 
     private static string ReadText(TextBox textBox)

@@ -15,7 +15,7 @@ public class LabelBooker
 
     public async Task<string?> BookLabels(List<Order> orders, Action<string> reportProgress)
     {
-        var bringSdk = new BringSdk(_settings.Bring, _settings.Sender);
+        var bringSdk = new BringSdk(_settings);
         var wooCommerceClient = new WooCommerceClient(_settings.WooCommerce);
         var labelUrls = new List<string>();
 

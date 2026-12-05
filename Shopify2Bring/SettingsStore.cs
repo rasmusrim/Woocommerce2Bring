@@ -107,6 +107,7 @@ public static class SettingsStore
             settings.Sender.AddressLine,
             settings.Sender.PostalCode,
             settings.Sender.City,
+            settings.Sender.CountryCode,
         ];
 
         foreach (var value in requiredValues)
@@ -117,7 +118,8 @@ public static class SettingsStore
             }
         }
 
-        return true;
+        var package = settings.Package;
+        return package.WeightInKg > 0 && package.LengthInCm > 0 && package.WidthInCm > 0 && package.HeightInCm > 0;
     }
 
     private static byte[] DeriveKey(string pin, byte[] salt)

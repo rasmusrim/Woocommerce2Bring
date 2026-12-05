@@ -1,7 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="GUI.SettingsWindow"
-        Title="Innstillinger" Width="560" SizeToContent="Height" CanResize="False"
+        Title="Innstillinger" Width="560" Height="680" MinHeight="400"
         WindowStartupLocation="CenterOwner">
     <Window.Styles>
         <Style Selector="Grid.field">
@@ -15,36 +15,48 @@
             <Setter Property="Margin" Value="0,12,0,4" />
         </Style>
     </Window.Styles>
-    <StackPanel Margin="16">
-        <TextBlock Classes="heading" Text="WooCommerce" Margin="0,0,0,4" />
-        <Grid Classes="field" ColumnDefinitions="170,*"><TextBlock Text="Butikk-URL" /><TextBox Grid.Column="1" x:Name="StoreUrlTextBox" /></Grid>
-        <Grid Classes="field" ColumnDefinitions="170,*"><TextBlock Text="Consumer key" /><TextBox Grid.Column="1" x:Name="ConsumerKeyTextBox" PasswordChar="•" /></Grid>
-        <Grid Classes="field" ColumnDefinitions="170,*"><TextBlock Text="Consumer secret" /><TextBox Grid.Column="1" x:Name="ConsumerSecretTextBox" PasswordChar="•" /></Grid>
-
-        <TextBlock Classes="heading" Text="Bring" />
-        <Grid Classes="field" ColumnDefinitions="170,*"><TextBlock Text="API-bruker (e-post)" /><TextBox Grid.Column="1" x:Name="BringApiUidTextBox" /></Grid>
-        <Grid Classes="field" ColumnDefinitions="170,*"><TextBlock Text="API-nøkkel" /><TextBox Grid.Column="1" x:Name="BringApiKeyTextBox" PasswordChar="•" /></Grid>
-        <Grid Classes="field" ColumnDefinitions="170,*"><TextBlock Text="Client URL" /><TextBox Grid.Column="1" x:Name="BringClientUrlTextBox" /></Grid>
-        <Grid Classes="field" ColumnDefinitions="170,*"><TextBlock Text="Kundenummer" /><TextBox Grid.Column="1" x:Name="BringCustomerNumberTextBox" /></Grid>
-        <Grid Classes="field" ColumnDefinitions="170,*"><TextBlock Text="Standard produkt-ID" /><TextBox Grid.Column="1" x:Name="BringDefaultProductIdTextBox" ToolTip.Tip="Brukes når ordren ikke har Bring-frakt, f.eks. fri frakt" /></Grid>
-        <CheckBox x:Name="TestModeCheckBox" Margin="0,6,0,0" Content="Testmodus (bestillinger sendes som test til Bring)" />
-
-        <TextBlock Classes="heading" Text="Avsender" />
-        <Grid Classes="field" ColumnDefinitions="170,*"><TextBlock Text="Navn" /><TextBox Grid.Column="1" x:Name="SenderNameTextBox" /></Grid>
-        <Grid Classes="field" ColumnDefinitions="170,*"><TextBlock Text="Adresse" /><TextBox Grid.Column="1" x:Name="SenderAddressTextBox" /></Grid>
-        <Grid Classes="field" ColumnDefinitions="170,*"><TextBlock Text="Postnummer" /><TextBox Grid.Column="1" x:Name="SenderPostalCodeTextBox" /></Grid>
-        <Grid Classes="field" ColumnDefinitions="170,*"><TextBlock Text="Sted" /><TextBox Grid.Column="1" x:Name="SenderCityTextBox" /></Grid>
-
-        <TextBlock Classes="heading" Text="PIN-kode" />
-        <TextBlock x:Name="PinHintText" TextWrapping="Wrap" Foreground="DimGray" Margin="0,0,0,4"
-                   Text="Minst 4 tegn. Innstillingene krypteres med PIN-koden. Glemmer du den, må alt legges inn på nytt." />
-        <Grid Classes="field" ColumnDefinitions="170,*"><TextBlock Text="Ny PIN-kode" /><TextBox Grid.Column="1" x:Name="PinTextBox" PasswordChar="•" /></Grid>
-        <Grid Classes="field" ColumnDefinitions="170,*"><TextBlock Text="Gjenta PIN-kode" /><TextBox Grid.Column="1" x:Name="RepeatPinTextBox" PasswordChar="•" /></Grid>
-
-        <TextBlock x:Name="ErrorText" Foreground="DarkRed" Margin="0,12,0,0" IsVisible="False" />
-        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,16,0,0">
-            <Button Content="Avbryt" IsCancel="True" Click="CancelButton_OnClick" />
-            <Button Content="Lagre" IsDefault="True" Classes="accent" Click="SaveButton_OnClick" />
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Bottom" Margin="16,8,16,16">
+            <TextBlock x:Name="ErrorText" Foreground="DarkRed" TextWrapping="Wrap" IsVisible="False" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,8,0,0">
+                <Button Content="Avbryt" IsCancel="True" Click="CancelButton_OnClick" />
+                <Button Content="Lagre" IsDefault="True" Classes="accent" Click="SaveButton_OnClick" />
+            </StackPanel>
         </StackPanel>
-    </StackPanel>
+        <ScrollViewer>
+            <StackPanel Margin="16,16,24,0">
+                <TextBlock Classes="heading" Text="WooCommerce" Margin="0,0,0,4" />
+                <Grid Classes="field" ColumnDefinitions="170,*"><TextBlock Text="Butikk-URL" /><TextBox Grid.Column="1" x:Name="StoreUrlTextBox" /></Grid>
+                <Grid Classes="field" ColumnDefinitions="170,*"><TextBlock Text="Consumer key" /><TextBox Grid.Column="1" x:Name="ConsumerKeyTextBox" PasswordChar="•" /></Grid>
+                <Grid Classes="field" ColumnDefinitions="170,*"><TextBlock Text="Consumer secret" /><TextBox Grid.Column="1" x:Name="ConsumerSecretTextBox" PasswordChar="•" /></Grid>
+
+                <TextBlock Classes="heading" Text="Bring" />
+                <Grid Classes="field" ColumnDefinitions="170,*"><TextBlock Text="API-bruker (e-post)" /><TextBox Grid.Column="1" x:Name="BringApiUidTextBox" /></Grid>
+                <Grid Classes="field" ColumnDefinitions="170,*"><TextBlock Text="API-nøkkel" /><TextBox Grid.Column="1" x:Name="BringApiKeyTextBox" PasswordChar="•" /></Grid>
+                <Grid Classes="field" ColumnDefinitions="170,*"><TextBlock Text="Client URL" /><TextBox Grid.Column="1" x:Name="BringClientUrlTextBox" /></Grid>
+                <Grid Classes="field" ColumnDefinitions="170,*"><TextBlock Text="Kundenummer" /><TextBox Grid.Column="1" x:Name="BringCustomerNumberTextBox" /></Grid>
+                <Grid Classes="field" ColumnDefinitions="170,*"><TextBlock Text="Standard produkt-ID" /><TextBox Grid.Column="1" x:Name="BringDefaultProductIdTextBox" ToolTip.Tip="Brukes når ordren ikke har Bring-frakt, f.eks. fri frakt" /></Grid>
+                <CheckBox x:Name="TestModeCheckBox" Margin="0,6,0,0" Content="Testmodus (bestillinger sendes som test til Bring)" />
+
+                <TextBlock Classes="heading" Text="Avsender" />
+                <Grid Classes="field" ColumnDefinitions="170,*"><TextBlock Text="Navn" /><TextBox Grid.Column="1" x:Name="SenderNameTextBox" /></Grid>
+                <Grid Classes="field" ColumnDefinitions="170,*"><TextBlock Text="Adresse" /><TextBox Grid.Column="1" x:Name="SenderAddressTextBox" /></Grid>
+                <Grid Classes="field" ColumnDefinitions="170,*"><TextBlock Text="Postnummer" /><TextBox Grid.Column="1" x:Name="SenderPostalCodeTextBox" /></Grid>
+                <Grid Classes="field" ColumnDefinitions="170,*"><TextBlock Text="Sted" /><TextBox Grid.Column="1" x:Name="SenderCityTextBox" /></Grid>
+                <Grid Classes="field" ColumnDefinitions="170,*"><TextBlock Text="Landkode" /><TextBox Grid.Column="1" x:Name="SenderCountryCodeTextBox" PlaceholderText="f.eks. NO" /></Grid>
+
+                <TextBlock Classes="heading" Text="Pakke (brukes for alle sendinger)" />
+                <Grid Classes="field" ColumnDefinitions="170,*"><TextBlock Text="Vekt (kg)" /><TextBox Grid.Column="1" x:Name="PackageWeightTextBox" /></Grid>
+                <Grid Classes="field" ColumnDefinitions="170,*"><TextBlock Text="Lengde (cm)" /><TextBox Grid.Column="1" x:Name="PackageLengthTextBox" /></Grid>
+                <Grid Classes="field" ColumnDefinitions="170,*"><TextBlock Text="Bredde (cm)" /><TextBox Grid.Column="1" x:Name="PackageWidthTextBox" /></Grid>
+                <Grid Classes="field" ColumnDefinitions="170,*"><TextBlock Text="Høyde (cm)" /><TextBox Grid.Column="1" x:Name="PackageHeightTextBox" /></Grid>
+
+                <TextBlock Classes="heading" Text="PIN-kode" />
+                <TextBlock x:Name="PinHintText" TextWrapping="Wrap" Foreground="DimGray" Margin="0,0,0,4"
+                           Text="Minst 4 tegn. Innstillingene krypteres med PIN-koden. Glemmer du den, må alt legges inn på nytt." />
+                <Grid Classes="field" ColumnDefinitions="170,*"><TextBlock Text="Ny PIN-kode" /><TextBox Grid.Column="1" x:Name="PinTextBox" PasswordChar="•" /></Grid>
+                <Grid Classes="field" ColumnDefinitions="170,*"><TextBlock Text="Gjenta PIN-kode" /><TextBox Grid.Column="1" x:Name="RepeatPinTextBox" PasswordChar="•" /></Grid>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
 </Window>
