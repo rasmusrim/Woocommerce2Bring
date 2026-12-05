@@ -1,25 +1,18 @@
-﻿using CsvHelper.Configuration.Attributes;
-
 public class Order
 {
-    [Name("Email")]
-    public string Email { get; set; }
-
-    [Name("Shipping Name")]
-    public string ShippingName { get; set; }
-
-    [Name("Shipping Address1")]
-    public string ShippingAddress1 { get; set; }
-
-    [Name("Shipping Address2")]
-    public string ShippingAddress2 { get; set; }
-
-    [Name("Shipping Zip")]
-    public string ShippingZip { get; set; }
-    [Name("Shipping City")]
-    public string ShippingCity { get; set; }
-
-    [Name("Shipping Phone")]
-    public string ShippingPhone { get; set; }
-    
+    public int Id { get; set; }
+    public string Number { get; set; } = "";
+    public DateTime DateCreated { get; set; }
+    public string Status { get; set; } = "";
+    public string ShippingMethod { get; set; } = "";
+    public string Email { get; set; } = "";
+    public string ShippingName { get; set; } = "";
+    public string ShippingCompany { get; set; } = "";
+    public string ShippingAddress1 { get; set; } = "";
+    public string ShippingAddress2 { get; set; } = "";
+    public string ShippingZip { get; set; } = "";
+    public string ShippingCity { get; set; } = "";
+    public string ShippingPhone { get; set; } = "";
+    public string CountryCode { get; set; } = "";
+    public DateTime? LabelBookedAt { get; set; }
 }

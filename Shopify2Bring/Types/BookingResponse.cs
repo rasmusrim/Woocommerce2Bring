@@ -29,11 +29,23 @@
         public List<Package> Packages { get; set; }
     }
 
+    public class BookingError
+    {
+        public string Code { get; set; }
+        public List<ErrorMessage> Messages { get; set; }
+    }
+
+    public class ErrorMessage
+    {
+        public string Lang { get; set; }
+        public string Message { get; set; }
+    }
+
     public class Consignment
     {
         public string CorrelationId { get; set; }
-        public Confirmation Confirmation { get; set; }
-        public List<string> Errors { get; set; }
+        public Confirmation? Confirmation { get; set; }
+        public List<BookingError>? Errors { get; set; }
     }
 
 

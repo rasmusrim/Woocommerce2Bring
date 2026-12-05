@@ -6,18 +6,19 @@ namespace Shopify2Bring;
 
 public class BringSdk
 {
-    private readonly BringConfig _bringConfig;
+    private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
 
-    public BringSdk(BringConfig bringConfig)
+    private readonly BringConfig _bringConfig;
+    private readonly SenderSettings _sender;
+
+    public BringSdk(BringConfig bringConfig, SenderSettings sender)
     {
         _bringConfig = bringConfig;
-
-
+        _sender = sender;
     }
 
-    public BookingResponse Book(Order order, bool isTest = false)
+    public BookingResponse.Consignment Book(Order order)
     {
-
         var request = new HttpRequestMessage();
         request.Headers.Add("X-Mybring-API-Uid", _bringConfig.ApiUid);
         request.Headers.Add("X-Mybring-API-Key", _bringConfig.ApiKey);
@@ -27,29 +28,39 @@ public class BringSdk
         request.RequestUri = new Uri("https://api.bring.com/booking-api/api/booking");
         request.Method = HttpMethod.Post;
 
-        var body = CreateBody(order, isTest);
-        var json = JsonSerializer.Serialize(body, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase });
-        var content = new StringContent(json, Encoding.UTF8, "application/json");
-        Console.WriteLine(json);
-        request.Content = content;
+        var json = JsonSerializer.Serialize(CreateBody(order), JsonOptions);
+        request.Content = new StringContent(json, Encoding.UTF8, "application/json");
+
         using var httpClient = new HttpClient();
         var response = httpClient.Send(request);
-
         var responseString = response.Content.ReadAsStringAsync().Result;
 
-        return JsonSerializer.Deserialize<BookingResponse>(responseString,
-            new JsonSerializerOptions
-            {
-                PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-            });
+        var bookingResponse = JsonSerializer.Deserialize<BookingResponse>(responseString, JsonOptions);
+        if (bookingResponse?.Consignments == null || bookingResponse.Consignments.Count == 0)
+        {
+            throw new InvalidOperationException($"Bring svarte {(int)response.StatusCode}: {responseString}");
+        }
 
+        return bookingResponse.Consignments[0];
     }
 
-    private BookShippingBody CreateBody(Order record, bool isTest)
+    private BookShippingBody CreateBody(Order order)
     {
+        var recipientName = order.ShippingName;
+        if (!string.IsNullOrWhiteSpace(order.ShippingCompany))
+        {
+            recipientName = order.ShippingCompany;
+        }
+
+        var countryCode = order.CountryCode;
+        if (string.IsNullOrWhiteSpace(countryCode))
+        {
+            countryCode = "NO";
+        }
+
         var body = new BookShippingBody();
         body.SchemaVersion = 1;
-        body.TestIndicator = isTest;
+        body.TestIndicator = _bringConfig.TestMode;
 
         body.Consignments = new List<Consignment>();
         body.Consignments.Add(new Consignment
@@ -59,31 +70,26 @@ public class BringSdk
             {
                 Recipient = new Party
                 {
-                    AddressLine = (record.ShippingAddress1 + " " + record.ShippingAddress2).Trim(),
-                    City = record.ShippingCity,
-                    PostalCode = record.ShippingZip,
-                    CountryCode = "NO",
-                    Name = record.ShippingName,
+                    AddressLine = (order.ShippingAddress1 + " " + order.ShippingAddress2).Trim(),
+                    City = order.ShippingCity,
+                    PostalCode = order.ShippingZip,
+                    CountryCode = countryCode,
+                    Name = recipientName,
                     Contact = new Contact
                     {
-                        Name = record.ShippingName,
-                        Email = record.Email,
-                        PhoneNumber = record.ShippingPhone
+                        Name = order.ShippingName,
+                        Email = order.Email,
+                        PhoneNumber = order.ShippingPhone
                     }
-
-
                 },
                 Sender = new Party
                 {
-                    AddressLine = "Frydenbergveien 8",
-                    City = "Stokke",
-                    PostalCode = "3160",
+                    AddressLine = _sender.AddressLine,
+                    City = _sender.City,
+                    PostalCode = _sender.PostalCode,
                     CountryCode = "NO",
-                    Name = "Betlehem forlag AS",
-
-
+                    Name = _sender.Name,
                 },
-
             },
             Packages = new List<Package>
             {
@@ -95,19 +101,17 @@ public class BringSdk
                         HeightInCm = 1,
                         LengthInCm = 1,
                         WidthInCm = 1
-
                     }
                 }
             },
             Product = new Product
             {
-                Id = "3584",
-                CustomerNumber = "20014866055"
+                Id = _bringConfig.ProductId,
+                CustomerNumber = _bringConfig.CustomerNumber
             },
             ShippingDateTime = DateTime.Now.ToString("o")
         });
 
         return body;
-
     }
 }
